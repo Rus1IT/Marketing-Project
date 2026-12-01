@@ -32,3 +32,4 @@ This is a functional browser-first MVP with a lightweight local API. It supports
 
 Recruit five final-year students/recent graduates. Ask each to use their own non-sensitive sample CV and a real vacancy, observe whether they can explain the evidence and the next action, then collect clarity/trust/usefulness feedback. Do not invent responses.
 # Marketing-Project
+# Marketing-Project
