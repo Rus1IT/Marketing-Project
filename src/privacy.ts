@@ -17,7 +17,7 @@ export function redactText(text: string, customWords: string[] = []) {
   add(email, 'Email'); add(phone, 'Phone'); add(iin, 'IIN'); add(profile, 'Profile link');
   const firstBlock = text.split(/\n\s*\n/)[0]?.split('\n')[0]?.trim() || '';
   if (firstBlock && firstBlock.length >= 3 && firstBlock.length < 70 && !/[|@]/.test(firstBlock) && !/^(cv|resume|резюме|түйіндеме)$/i.test(firstBlock)) {
-    const start = text.indexOf(firstBlock); matches.push({ label: 'Name', original: firstBlock, replacement: '[name hidden]', start, end: start + firstBlock.length });
+    const start = text.indexOf(firstBlock); matches.push({ label: 'Name', original: firstBlock, replacement: '', start, end: start + firstBlock.length });
   }
   for (const word of customWords.filter(Boolean)) {
     let at = text.toLowerCase().indexOf(word.toLowerCase());

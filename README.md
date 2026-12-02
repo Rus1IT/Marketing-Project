@@ -1,6 +1,6 @@
 # CV Fit KZ MVP
 
-A responsive NEXTSTEP KZ career workspace for vacancy-specific CV guidance. It includes a persistent browser workspace, CV Studio, vacancy finder, application pipeline, cover-letter drafting, reports, and privacy controls.
+A responsive CV Fit Kz career workspace for vacancy-specific CV guidance. It includes a persistent browser workspace, CV Studio, vacancy finder, application pipeline, cover-letter drafting, reports, and privacy controls.
 
 ## Run
 
