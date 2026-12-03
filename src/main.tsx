@@ -2471,6 +2471,7 @@ function CVStudioPro({
           setCv={setCv}
           notify={notify}
           language={language}
+          employer={employer}
         />
       )}
       <div className="studio-nav">

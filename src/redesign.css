@@ -2747,3 +2747,72 @@ body {
     display: none;
   }
 }
+
+/* Resume variants change hierarchy, accent, and section order—not just a selected button. */
+.template-label {
+  margin: 9px 0 16px !important;
+  color: #71809a;
+  font-size: 9px !important;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.resume-paper.recruiter.tech {
+  border-top: 7px solid #3157d5;
+}
+.resume-paper.recruiter.tech h1 {
+  color: #183d91;
+}
+.resume-paper.recruiter.tech h3 {
+  border-bottom: 2px solid #d7e3ff;
+}
+.resume-paper.recruiter.tech section:nth-of-type(2) {
+  padding: 11px 12px;
+  background: #f4f7ff;
+  border-radius: 8px;
+}
+.resume-paper.recruiter.corporate {
+  border-top: 7px solid #8a612f;
+  font-family: Georgia, serif;
+}
+.resume-paper.recruiter.corporate h1 {
+  font-size: 30px;
+  color: #46331f;
+}
+.resume-paper.recruiter.corporate h2 {
+  color: #8a612f;
+}
+.resume-paper.recruiter.corporate h3 {
+  color: #6a4b26;
+  border-bottom: 1px solid #cab99f;
+}
+.resume-paper.recruiter.corporate section {
+  padding-bottom: 7px;
+}
+.resume-paper.recruiter.minimal {
+  border: 0;
+  box-shadow: none;
+  padding: 34px 0;
+}
+.resume-paper.recruiter.minimal h1 {
+  font-size: 31px;
+  letter-spacing: -0.05em;
+  color: #111827;
+}
+.resume-paper.recruiter.minimal h2 {
+  color: #4b5563;
+  font-weight: 400;
+}
+.resume-paper.recruiter.minimal h3 {
+  margin-top: 21px;
+  color: #111827;
+  letter-spacing: 0.13em;
+  border-bottom: 0;
+}
+.resume-paper.recruiter.minimal .resume-contact {
+  padding-bottom: 13px;
+  border-bottom: 1px solid #d9dde4;
+}
+.resume-paper.recruiter.minimal .template-label {
+  color: #6b7280;
+}
