@@ -2707,7 +2707,9 @@ function LiveDiagnosticPanel({
     analysis.requirements?.[0]?.id || "",
   );
   const [rating, setRating] = useState<number | null>(null);
+  const [reportTier, setReportTier] = useState<"free" | "detailed">("free");
   const reqs = analysis.requirements || [];
+  const visibleReqs = reportTier === "detailed" ? reqs : reqs.slice(0, 3);
   const active = reqs.find((r: any) => r.id === selected) || reqs[0];
   const addedCount = Object.keys(added).length;
   const languageLabel = language || "EN";
@@ -2854,9 +2856,45 @@ function LiveDiagnosticPanel({
           </div>
         )}
       </div>
+      <section
+        className="report-tier-switch"
+        aria-label="Diagnostic report type"
+      >
+        <div>
+          <span>REPORT TYPE</span>
+          <b>
+            {reportTier === "free"
+              ? "Free basic check"
+              : "Detailed report · 1,000 ₸"}
+          </b>
+          <small>
+            {reportTier === "free"
+              ? "See your top 3 requirements and the overall result."
+              : "Full evidence, every requirement, truthful edits, and gap tools."}
+          </small>
+        </div>
+        <div className="tier-buttons">
+          <button
+            className={reportTier === "free" ? "active" : ""}
+            onClick={() => setReportTier("free")}
+          >
+            Free check
+          </button>
+          <button
+            className={reportTier === "detailed" ? "active premium" : "premium"}
+            onClick={() => setReportTier("detailed")}
+          >
+            Detailed · 1,000 ₸
+          </button>
+        </div>
+      </section>
       <div className="copilot-meter">
         <b>{(analysis.summary?.strong || 0) + addedCount} matched</b>
-        <span>Privacy-safe CV updates stay local in this browser.</span>
+        <span>
+          {reportTier === "free"
+            ? `${Math.max(reqs.length - 3, 0)} more requirement${reqs.length - 3 === 1 ? "" : "s"} in the detailed report.`
+            : "Privacy-safe CV updates stay local in this browser."}
+        </span>
       </div>
       <section className="fit-feedback" aria-label="Fit diagnosis feedback">
         <div>
@@ -2903,7 +2941,7 @@ function LiveDiagnosticPanel({
               missing · {addedCount} added
             </span>
           </div>
-          {reqs.map((req: any) => (
+          {visibleReqs.map((req: any) => (
             <article
               className={
                 "requirement-wrap " + (selected === req.id ? "selected" : "")
@@ -2927,7 +2965,8 @@ function LiveDiagnosticPanel({
                 </span>
                 <ChevronRight size={15} />
               </button>
-              {(req.status === "missing" || req.status === "weak") &&
+              {reportTier === "detailed" &&
+                (req.status === "missing" || req.status === "weak") &&
                 !added[req.id] && (
                   <button
                     className="close-gap"
@@ -2942,134 +2981,142 @@ function LiveDiagnosticPanel({
                   <button onClick={() => undo(req.id)}>Undo</button>
                 </div>
               )}
-              {openId === req.id && !added[req.id] && (
-                <div className="gap-drawer">
-                  <div className="drawer-modes">
-                    <button
-                      className={mode[req.id] === "direct" ? "selected" : ""}
-                      onClick={() =>
-                        setMode((x) => ({ ...x, [req.id]: "direct" }))
-                      }
-                    >
-                      Yes, I used this
-                    </button>
-                    <button
-                      className={
-                        mode[req.id] === "transferable" ? "selected" : ""
-                      }
-                      onClick={() =>
-                        setMode((x) => ({ ...x, [req.id]: "transferable" }))
-                      }
-                    >
-                      I know a similar tool
-                    </button>
-                    <button
-                      className={mode[req.id] === "gap_kit" ? "selected" : ""}
-                      onClick={() =>
-                        setMode((x) => ({ ...x, [req.id]: "gap_kit" }))
-                      }
-                    >
-                      No, true skill gap
-                    </button>
-                  </div>
-                  {mode[req.id] === "direct" && (
-                    <>
-                      <div className="context-chips">
-                        {[
-                          "University Course / Lab",
-                          "Pet Project / GitHub",
-                          "Hackathon / Case",
-                          "Internship / Freelance",
-                        ].map((chip) => (
-                          <button
-                            className={
-                              context[req.id] === chip ? "selected" : ""
-                            }
-                            key={chip}
-                            onClick={() => setChip(req, chip)}
-                          >
-                            {chip}
-                          </button>
-                        ))}
-                      </div>
-                      <input
-                        value={notes[req.id] || ""}
-                        onChange={(e) =>
-                          setNotes((x) => ({ ...x, [req.id]: e.target.value }))
+              {reportTier === "detailed" &&
+                openId === req.id &&
+                !added[req.id] && (
+                  <div className="gap-drawer">
+                    <div className="drawer-modes">
+                      <button
+                        className={mode[req.id] === "direct" ? "selected" : ""}
+                        onClick={() =>
+                          setMode((x) => ({ ...x, [req.id]: "direct" }))
                         }
-                        placeholder="Add a few words about what you did…"
-                      />
-                    </>
-                  )}
-                  {mode[req.id] === "transferable" && (
-                    <>
-                      <input
-                        value={adjacent[req.id] || ""}
-                        onChange={(e) =>
-                          setAdjacent((x) => ({
-                            ...x,
-                            [req.id]: e.target.value,
-                          }))
+                      >
+                        Yes, I used this
+                      </button>
+                      <button
+                        className={
+                          mode[req.id] === "transferable" ? "selected" : ""
                         }
-                        placeholder="Adjacent tool you know (e.g. MySQL)"
-                      />
-                      <input
-                        value={notes[req.id] || ""}
-                        onChange={(e) =>
-                          setNotes((x) => ({ ...x, [req.id]: e.target.value }))
+                        onClick={() =>
+                          setMode((x) => ({ ...x, [req.id]: "transferable" }))
                         }
-                        placeholder="Where you used it and what you did…"
-                      />
-                    </>
-                  )}
-                  {mode[req.id] === "gap_kit" && (
-                    <p className="gap-copy">
-                      Generate a transparent cover-letter line and HR answer
-                      using your existing strengths.
-                    </p>
-                  )}
-                  <button
-                    className="primary guard-run"
-                    onClick={() => runGuard(req)}
-                  >
-                    {mode[req.id] === "gap_kit"
-                      ? "Create honest gap kit"
-                      : "Create truthful bullet"}
-                  </button>
-                  {result[req.id] && (
-                    <div className="guard-result">
-                      {result[req.id].bullet && (
-                        <>
-                          <p>{result[req.id].bullet}</p>
-                          <small>
-                            {result[req.id].skillKeyword || req.text}
-                          </small>
-                          <button
-                            className="primary"
-                            onClick={() =>
-                              addToCv(
-                                req.id,
-                                result[req.id].bullet,
-                                result[req.id].skillKeyword || req.text,
-                              )
-                            }
-                          >
-                            Add directly to CV
-                          </button>
-                        </>
-                      )}
-                      {result[req.id].coverLetterLine && (
-                        <>
-                          <b>Cover Letter</b>
-                          <p>{result[req.id].coverLetterLine}</p>
-                          <b>HR Interview Answer</b>
-                          <p>{result[req.id].interviewAnswer}</p>
-                        </>
-                      )}
+                      >
+                        I know a similar tool
+                      </button>
+                      <button
+                        className={mode[req.id] === "gap_kit" ? "selected" : ""}
+                        onClick={() =>
+                          setMode((x) => ({ ...x, [req.id]: "gap_kit" }))
+                        }
+                      >
+                        No, true skill gap
+                      </button>
                     </div>
-                  )}
-                </div>
-              )}
+                    {mode[req.id] === "direct" && (
+                      <>
+                        <div className="context-chips">
+                          {[
+                            "University Course / Lab",
+                            "Pet Project / GitHub",
+                            "Hackathon / Case",
+                            "Internship / Freelance",
+                          ].map((chip) => (
+                            <button
+                              className={
+                                context[req.id] === chip ? "selected" : ""
+                              }
+                              key={chip}
+                              onClick={() => setChip(req, chip)}
+                            >
+                              {chip}
+                            </button>
+                          ))}
+                        </div>
+                        <input
+                          value={notes[req.id] || ""}
+                          onChange={(e) =>
+                            setNotes((x) => ({
+                              ...x,
+                              [req.id]: e.target.value,
+                            }))
+                          }
+                          placeholder="Add a few words about what you did…"
+                        />
+                      </>
+                    )}
+                    {mode[req.id] === "transferable" && (
+                      <>
+                        <input
+                          value={adjacent[req.id] || ""}
+                          onChange={(e) =>
+                            setAdjacent((x) => ({
+                              ...x,
+                              [req.id]: e.target.value,
+                            }))
+                          }
+                          placeholder="Adjacent tool you know (e.g. MySQL)"
+                        />
+                        <input
+                          value={notes[req.id] || ""}
+                          onChange={(e) =>
+                            setNotes((x) => ({
+                              ...x,
+                              [req.id]: e.target.value,
+                            }))
+                          }
+                          placeholder="Where you used it and what you did…"
+                        />
+                      </>
+                    )}
+                    {mode[req.id] === "gap_kit" && (
+                      <p className="gap-copy">
+                        Generate a transparent cover-letter line and HR answer
+                        using your existing strengths.
+                      </p>
+                    )}
+                    <button
+                      className="primary guard-run"
+                      onClick={() => runGuard(req)}
+                    >
+                      {mode[req.id] === "gap_kit"
+                        ? "Create honest gap kit"
+                        : "Create truthful bullet"}
+                    </button>
+                    {result[req.id] && (
+                      <div className="guard-result">
+                        {result[req.id].bullet && (
+                          <>
+                            <p>{result[req.id].bullet}</p>
+                            <small>
+                              {result[req.id].skillKeyword || req.text}
+                            </small>
+                            <button
+                              className="primary"
+                              onClick={() =>
+                                addToCv(
+                                  req.id,
+                                  result[req.id].bullet,
+                                  result[req.id].skillKeyword || req.text,
+                                )
+                              }
+                            >
+                              Add directly to CV
+                            </button>
+                          </>
+                        )}
+                        {result[req.id].coverLetterLine && (
+                          <>
+                            <b>Cover Letter</b>
+                            <p>{result[req.id].coverLetterLine}</p>
+                            <b>HR Interview Answer</b>
+                            <p>{result[req.id].interviewAnswer}</p>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
             </article>
           ))}
         </div>
@@ -3103,51 +3150,67 @@ function LiveDiagnosticPanel({
           )}
         </div>
       </div>
-      <div className="diff-section">
-        <div className="evidence-title">
-          TOP IMPACT EDITS <span>grounded in your source text</span>
+      {reportTier === "detailed" ? (
+        <div className="diff-section">
+          <div className="evidence-title">
+            TOP IMPACT EDITS <span>grounded in your source text</span>
+          </div>
+          <div className="diff-grid">
+            {(analysis.topEdits || []).slice(0, 3).map((edit: any) => (
+              <article className="diff-card" key={edit.id}>
+                <span className="diff-label">ORIGINAL BULLET</span>
+                <p className="original">{edit.originalBullet}</p>
+                <span className="diff-label">TRUTHFUL SUGGESTION</span>
+                <p className="suggested">{edit.suggestedEdit}</p>
+                <p className="why">
+                  <b>Why this matters:</b> {edit.why}
+                </p>
+                <div>
+                  <button
+                    className="secondary"
+                    onClick={() =>
+                      navigator.clipboard
+                        ?.writeText(edit.suggestedEdit)
+                        .then(() => notify("Copied to clipboard."))
+                    }
+                  >
+                    <Copy size={13} /> Copy edit
+                  </button>
+                  <button
+                    className="primary"
+                    onClick={() =>
+                      addToCv(
+                        edit.requirementId || edit.id,
+                        edit.suggestedEdit,
+                        edit.requirementId
+                          ? reqs.find((r: any) => r.id === edit.requirementId)
+                              ?.text || ""
+                          : "",
+                      )
+                    }
+                  >
+                    Add directly to CV
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
-        <div className="diff-grid">
-          {(analysis.topEdits || []).slice(0, 3).map((edit: any) => (
-            <article className="diff-card" key={edit.id}>
-              <span className="diff-label">ORIGINAL BULLET</span>
-              <p className="original">{edit.originalBullet}</p>
-              <span className="diff-label">TRUTHFUL SUGGESTION</span>
-              <p className="suggested">{edit.suggestedEdit}</p>
-              <p className="why">
-                <b>Why this matters:</b> {edit.why}
-              </p>
-              <div>
-                <button
-                  className="secondary"
-                  onClick={() =>
-                    navigator.clipboard
-                      ?.writeText(edit.suggestedEdit)
-                      .then(() => notify("Copied to clipboard."))
-                  }
-                >
-                  <Copy size={13} /> Copy edit
-                </button>
-                <button
-                  className="primary"
-                  onClick={() =>
-                    addToCv(
-                      edit.requirementId || edit.id,
-                      edit.suggestedEdit,
-                      edit.requirementId
-                        ? reqs.find((r: any) => r.id === edit.requirementId)
-                            ?.text || ""
-                        : "",
-                    )
-                  }
-                >
-                  Add directly to CV
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
+      ) : (
+        <section className="premium-preview">
+          <div>
+            <span>DETAILED REPORT · 1,000 ₸</span>
+            <h3>Unlock evidence-based edits and your full requirement list.</h3>
+            <p>
+              Show the difference: the paid report adds every gap, source
+              quotes, editable truthful suggestions, and the CV co-pilot tools.
+            </p>
+          </div>
+          <button className="primary" onClick={() => setReportTier("detailed")}>
+            View detailed demo <ChevronRight size={16} />
+          </button>
+        </section>
+      )}
     </section>
   );
 }
